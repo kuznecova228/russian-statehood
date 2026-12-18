@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Игры и тесты — Основы российской государственности</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 20, 0.78);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  .overlay.show { display: flex; }
+
+  .window {
+    background: #fff;
+    color: #1e293b;
+    border-radius: 22px;
+    max-width: 760px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 32px 36px;
+    position: relative;
+    animation: pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    box-shadow: 0 30px 90px rgba(0,0,0,0.6);
+  }
+  @keyframes pop {
+    from { transform: scale(0.9) translateY(20px); opacity: 0; }
+    to { transform: scale(1) translateY(0); opacity: 1; }
+  }
+
+  .close {
+    position: absolute;
+    top: 16px; right: 20px;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    border: none;
+    color: #64748b;
+    font-size: 22px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  .close:hover { background: #ff2d6f; color: #fff; transform: rotate(90deg); }
+
+  .window .sub {
+    color: #ff2d6f;
+    font-size: 12px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 8px;
+  }
+  .window h2 { color: #0f172a; font-size: 24px; margin-bottom: 18px; padding-right: 40px; }
+
+  /* ===== ТЕСТЫ ===== */
+  .quiz-q { margin-bottom: 22px; }
+  .quiz-q p { font-weight: 700; margin-bottom: 10px; color: #1e293b; font-size: 15px; }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    color: #1e293b;
+    padding: 11px 15px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 14px;
+    font-weight: 500;
+  }
+  .quiz-opt:hover { background: #fff; border-color: #ff2d6f; }
+  .quiz-opt.correct { background: rgba(34,211,167,0.15); border-color: #22d3a7; color: #059669; font-weight: 700; }
+  .quiz-opt.wrong { background: rgba(255,45,111,0.15); border-color: #ff2d6f; color: #e11d48; font-weight: 700; }
+  .quiz-opt:disabled { cursor: default; }
+  .quiz-result { margin-top: 14px; font-weight: 800; color: #ffc93c; font-size: 16px; }
+
+  /* ===== КРОССВОРД ===== */
+  .crossword-wrap {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .crossword-grid {
+    display: grid;
+    gap: 2px;
+    background: #cbd5e1;
+    padding: 2px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+  .cw-cell {
+    width: 34px;
+    height: 34px;
+    background: #fff;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cw-cell.empty { background: transparent; }
+  .cw-cell input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    text-align: center;
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    text-transform: uppercase;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+  }
+  .cw-cell input:focus { background: #fef3c7; }
+  .cw-cell .cw-num {
+    position: absolute;
+    top: 1px; left: 3px;
+    font-size: 9px;
+    font-weight: 800;
+    color: #ff2d6f;
+    pointer-events: none;
+  }
+  .cw-cell.correct input { color: #059669; background: rgba(34,211,167,0.12); }
+  .cw-cell.wrong input { color: #e11d48; background: rgba(255,45,111,0.12); }
+
+  .cw-clues {
+    flex: 1;
+    min-width: 220px;
+  }
+  .cw-clues h4 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #64748b;
+    margin-bottom: 8px;
+    font-weight: 800;
+  }
+  .cw-clue {
+    display: flex;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    color: #334155;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-bottom: 4px;
+  }
+  .cw-clue:hover { background: #f1f5f9; }
+  .cw-clue .cw-clue-num {
+    font-weight: 800;
+    color: #ff2d6f;
+    flex-shrink: 0;
+  }
+  .cw-clue.solved { opacity: 0.5; text-decoration: line-through; }
+
+  .cw-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  .cw-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: none;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: inherit;
+  }
+  .cw-btn.check { background: #22d3a7; color: #fff; }
+  .cw-btn.check:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(34,211,167,0.4); }
+  .cw-btn.hint { background: #ffc93c; color: #1e293b; }
+  .cw-btn.hint:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(255,201,60,0.4); }
+  .cw-btn.new { background: #4f7cff; color: #fff; }
+  .cw-btn.new:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(79,124,255,0.4); }
+  .cw-btn.clear { background: #f1f5f9; color: #64748b; }
+  .cw-btn.clear:hover { background: #e2e8f0; }
+
+  .cw-status {
+    margin-top: 12px;
+    font-weight: 800;
+    font-size: 15px;
+    min-height: 24px;
+  }
+  .cw-status.ok { color: #059669; }
+  .cw-status.bad { color: #e11d48; }
+
+  @media (max-width: 600px) {
+    .window { padding: 24px 18px; }
+    .window h2 { font-size: 20px; }
+    .cw-cell { width: 28px; height: 28px; }
+    .cw-cell input { font-size: 13px; }
+    .cw-cell .cw-num { font-size: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <div class="logo">🇷🇺</div>
+      <div>Основы российской государственности<small>Учебный курс</small></div>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Главная</a>
+      <a href="themes.html">Темы</a>
+      <a href="games.html" class="active">Игры и тесты</a>
+      <a href="achievements.html">Достижения</a>
+      <a href="literature.html">Литература</a>
+      <a href="wheel.html">🎡 Колесо фортуны</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <h1 class="page-title">🎮 Игры и тесты</h1>
+  <p class="page-subtitle">Выбери игру или тест — нажми на карточку, и она откроется в окне.</p>
+
+  <div class="game-grid">
+
+    <div class="game-card" onclick="openWindow('g1')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #ff2d6f, #ffc93c);">
+        <span class="game-emoji">🧠</span><span class="game-tag">Тест</span>
+      </div>
+      <div class="game-body">
+        <h3>Тест по теме 1</h3>
+        <p>Что такое Россия: территория, народы, герои.</p>
+        <span class="game-play">Играть →</span>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="openWindow('g2')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #4f7cff, #a855f7);">
+        <span class="game-emoji">🧠</span><span class="game-tag">Тест</span>
+      </div>
+      <div class="game-body">
+        <h3>Тест по теме 2</h3>
+        <p>Государство-цивилизация и идентичность.</p>
+        <span class="game-play">Играть →</span>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="openWindow('g3')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #22d3a7, #059669);">
+        <span class="game-emoji">🧠</span><span class="game-tag">Тест</span>
+      </div>
+      <div class="game-body">
+        <h3>Тест по теме 3</h3>
+        <p>Мировоззрение и ценности.</p>
+        <span class="game-play">Играть →</span>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="openWindow('g4')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #ffc93c, #ff2d6f);">
+        <span class="game-emoji">🧠</span><span class="game-tag">Тест</span>
+      </div>
+      <div class="game-body">
+        <h3>Тест по теме 4</h3>
+        <p>Конституция и разделение властей.</p>
+        <span class="game-play">Играть →</span>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="openWindow('g5')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #a855f7, #4f7cff);">
+        <span class="game-emoji">🧠</span><span class="game-tag">Тест</span>
+      </div>
+      <div class="game-body">
+        <h3>Тест по теме 5</h3>
+        <p>Вызовы будущего и глобальные проблемы.</p>
+        <span class="game-play">Играть →</span>
+      </div>
+    </div>
+
+    <div class="game-card" onclick="openWindow('g6')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #22d3a7, #4f7cff);">
+        <span class="game-emoji">🧩</span><span class="game-tag">Игра</span>
+      </div>
+      <div class="game-body">
+        <h3>Верно или неверно</h3>
+        <p>Быстрая проверка знаний о России.</p>
+        <span class="game-play">Играть →</span>
+      </div>
+    </div>
+
+    <!-- КРОССВОРД -->
+    <div class="game-card" onclick="openCrossword('crossword')">
+      <div class="game-cover" style="background: linear-gradient(135deg, #ffc93c, #a855f7);">
+        <span class="game-emoji">🔤</span><span class="game-tag">Кроссворд</span>
+      </div>
+      <div class="game-body">
+        <h3>Кроссворд</h3>
+        <p>10 слов по теме курса. Каждый раз новый!</p>
+        <span class="game-play">Разгадать →</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ================= ОКНА ТЕСТОВ ================= -->
+
+<div class="overlay" id="g1">
+  <div class="window">
+    <button class="close" onclick="closeWindow('g1')">×</button>
+    <div class="sub">Тест · Тема 1</div>
+    <h2>🧠 Что такое Россия</h2>
+    <div class="quiz-q" data-correct="b">
+      <p>1. Какая площадь России?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">10 млн км²</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">17 млн км²</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">25 млн км²</button>
+    </div>
+    <div class="quiz-q" data-correct="c">
+      <p>2. Сколько народов живёт в России?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">50</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">100</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">более 190</button>
+    </div>
+    <div class="quiz-q" data-correct="a">
+      <p>3. Кто из перечисленных — герой России?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Юрий Гагарин</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Наполеон</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Клеопатра</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+</div>
+
+<div class="overlay" id="g2">
+  <div class="window">
+    <button class="close" onclick="closeWindow('g2')">×</button>
+    <div class="sub">Тест · Тема 2</div>
+    <h2>🧠 Государство-цивилизация</h2>
+    <div class="quiz-q" data-correct="b">
+      <p>1. Что такое государство-цивилизация?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Государство с одной нацией</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Государство, объединяющее народы общей историей</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Военный союз</button>
+    </div>
+    <div class="quiz-q" data-correct="a">
+      <p>2. Сколько этапов в истории российской государственности?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">5</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">3</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">7</button>
+    </div>
+    <div class="quiz-q" data-correct="c">
+      <p>3. Что такое идентичность?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Военная сила</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Экономика</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Осознание принадлежности к общности</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+</div>
+
+<div class="overlay" id="g3">
+  <div class="window">
+    <button class="close" onclick="closeWindow('g3')">×</button>
+    <div class="sub">Тест · Тема 3</div>
+    <h2>🧠 Мировоззрение и ценности</h2>
+    <div class="quiz-q" data-correct="b">
+      <p>1. Сколько элементов в модели мировоззрения?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">3</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">5</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">7</button>
+    </div>
+    <div class="quiz-q" data-correct="a">
+      <p>2. Что такое ценности?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">То, что человек считает важным</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Деньги</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Законы</button>
+    </div>
+    <div class="quiz-q" data-correct="c">
+      <p>3. Какая ценность традиционная для России?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Индивидуализм</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Конкуренция</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Крепкая семья</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+</div>
+
+<div class="overlay" id="g4">
+  <div class="window">
+    <button class="close" onclick="closeWindow('g4')">×</button>
+    <div class="sub">Тест · Тема 4</div>
+    <h2>🧠 Политическое устройство</h2>
+    <div class="quiz-q" data-correct="a">
+      <p>1. Когда принята Конституция РФ?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">12 декабря 1993 года</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">1 января 2000 года</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">9 мая 1995 года</button>
+    </div>
+    <div class="quiz-q" data-correct="b">
+      <p>2. На сколько ветвей делится власть?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">2</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">3</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">4</button>
+    </div>
+    <div class="quiz-q" data-correct="c">
+      <p>3. Когда были поправки в Конституцию?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">2010</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">2015</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">2020</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+</div>
+
+<div class="overlay" id="g5">
+  <div class="window">
+    <button class="close" onclick="closeWindow('g5')">×</button>
+    <div class="sub">Тест · Тема 5</div>
+    <h2>🧠 Вызовы будущего</h2>
+    <div class="quiz-q" data-correct="b">
+      <p>1. Что такое глобализация?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Изоляция стран</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Объединение экономик и культур</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Военный конфликт</button>
+    </div>
+    <div class="quiz-q" data-correct="a">
+      <p>2. Какая проблема глобальная?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Изменение климата</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Праздники</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">Мода</button>
+    </div>
+    <div class="quiz-q" data-correct="c">
+      <p>3. К чему стремится Россия во внешней политике?</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">К изоляции</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">К гегемонии</button>
+      <button class="quiz-opt" onclick="answer(this, 'c')">К многополярному миру</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+</div>
+
+<div class="overlay" id="g6">
+  <div class="window">
+    <button class="close" onclick="closeWindow('g6')">×</button>
+    <div class="sub">Игра</div>
+    <h2>🧩 Верно или неверно</h2>
+    <div class="quiz-q" data-correct="a">
+      <p>Россия — самая большая страна мира по территории.</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Верно</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Неверно</button>
+    </div>
+    <div class="quiz-q" data-correct="b">
+      <p>В России живёт меньше 100 народов.</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Верно</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Неверно</button>
+    </div>
+    <div class="quiz-q" data-correct="a">
+      <p>Конституция — главный закон страны.</p>
+      <button class="quiz-opt" onclick="answer(this, 'a')">Верно</button>
+      <button class="quiz-opt" onclick="answer(this, 'b')">Неверно</button>
+    </div>
+    <div class="quiz-result"></div>
+  </div>
+</div>
+
+<!-- ================= ОКНО КРОССВОРДА ================= -->
+<div class="overlay" id="crossword">
+  <div class="window">
+    <button class="close" onclick="closeWindow('crossword')">×</button>
+    <div class="sub">Игра</div>
+    <h2>🔤 Кроссворд</h2>
+    <p style="color:#64748b; font-size:14px; margin-bottom:14px;">Впиши ответы в клетки. Каждый раз новый набор слов!</p>
+
+    <div class="crossword-wrap">
+      <div id="cw-grid" class="crossword-grid"></div>
+      <div class="cw-clues" id="cw-clues"></div>
+    </div>
+
+    <div class="cw-actions">
+      <button class="cw-btn check" onclick="checkCrossword()">✓ Проверить</button>
+      <button class="cw-btn hint" onclick="hintCrossword()">💡 Подсказка</button>
+      <button class="cw-btn new" onclick="newCrossword()">🔄 Новый кроссворд</button>
+      <button class="cw-btn clear" onclick="clearCrossword()">Очистить</button>
+    </div>
+    <div class="cw-status" id="cw-status"></div>
+  </div>
+</div>
+
+<footer>© 2025 · Интерактивный курс «Основы российской государственности»</footer>
+
+<script>
+  // ===== ОКНА =====
+  function openWindow(id) {
+    var el = document.getElementById(id);
+    if (el) { el.classList.add('show'); document.body.style.overflow = 'hidden'; }
+  }
+  function closeWindow(id) {
+    var el = document.getElementById(id);
+    if (el) { el.classList.remove('show'); document.body.style.overflow = ''; }
+  }
+  document.querySelectorAll('.overlay').forEach(function(overlay) {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === overlay) {
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+      }
+    });
+  });
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.overlay.show').forEach(function(o) { o.classList.remove('show'); });
+      document.body.style.overflow = '';
+    }
+  });
+
+  // ===== ТЕСТЫ =====
+  function answer(btn, choice) {
+    var q = btn.closest('.quiz-q');
+    var correct = q.getAttribute('data-correct');
+    var quiz = btn.closest('.window');
+    var result = quiz.querySelector('.quiz-result');
+    if (q.classList.contains('answered')) return;
+    q.classList.add('answered');
+    q.querySelectorAll('.quiz-opt').forEach(function(o) { o.disabled = true; });
+    if (choice === correct) {
+      btn.classList.add('correct');
+      q.setAttribute('data-point', '1');
+    } else {
+      btn.classList.add('wrong');
+      q.setAttribute('data-point', '0');
+      q.querySelectorAll('.quiz-opt').forEach(function(o) {
+        if (o.getAttribute('onclick').indexOf("'" + correct + "'") !== -1) o.classList.add('correct');
+      });
+    }
+    var total = quiz.querySelectorAll('.quiz-q').length;
+    var answered = quiz.querySelectorAll('.quiz-q.answered').length;
+    var points = 0;
+    quiz.querySelectorAll('.quiz-q').forEach(function(qq) {
+      if (qq.getAttribute('data-point') === '1') points++;
+    });
+    if (answered === total) {
+      result.textContent = 'Результат: ' + points + ' из ' + total + ' — ' +
+        (points === total ? 'отлично! 🎉' : points >= total / 2 ? 'хорошо 👍' : 'попробуйте ещё раз 💪');
+    }
+  }
+
+  // ===== КРОССВОРД =====
+  // Банк слов: слово + вопрос
+  var WORD_BANK = [
+    { word: 'РОССИЯ', clue: 'Самая большая страна мира по территории' },
+    { word: 'МОСКВА', clue: 'Столица Российской Федерации' },
+    { word: 'КОНСТИТУЦИЯ', clue: 'Главный закон страны' },
+    { word: 'СУВЕРЕНИТЕТ', clue: 'Верховенство и независимость государственной власти' },
+    { word: 'ПАТРИОТИЗМ', clue: 'Любовь к Родине' },
+    { word: 'ГИМН', clue: 'Торжественная песня страны' },
+    { word: 'ФЛАГ', clue: 'Бело-сине-красное полотнище' },
+    { word: 'ГЕРБ', clue: 'Золотой двуглавый орёл на красном щите' },
+    { word: 'ЦЕННОСТИ', clue: 'То, что человек считает важным' },
+    { word: 'ИДЕНТИЧНОСТЬ', clue: 'Осознание принадлежности к общности' },
+    { word: 'ГОСУДАРСТВО', clue: 'Политическая организация общества' },
+    { word: 'ПРЕЗИДЕНТ', clue: 'Глава государства' },
+    { word: 'ДЕМОКРАТИЯ', clue: 'Власть народа' },
+    { word: 'ФЕДЕРАЦИЯ', clue: 'Форма государственного устройства России' },
+    { word: 'МИРОВОЗЗРЕНИЕ', clue: 'Система взглядов на мир и общество' },
+    { word: 'НАРОД', clue: 'Единственный источник власти' },
+    { word: 'ЗАКОН', clue: 'Обязательное правило для всех' },
+    { word: 'ПРАВО', clue: 'Система норм и правил поведения' },
+    { word: 'СЕМЬЯ', clue: 'Основа общества и традиционная ценность' },
+    { word: 'РОДИНА', clue: 'Страна, где человек родился' },
+    { word: 'ГРАЖДАНИН', clue: 'Человек, принадлежащий к государству' },
+    { word: 'ВЫБОРЫ', clue: 'Способ формирования органов власти' },
+    { word: 'СИМВОЛ', clue: 'Условный знак государства' },
+    { word: 'ЕДИНСТВО', clue: 'Сплочённость народов России' },
+    { word: 'КУЛЬТУРА', clue: 'Достижения общества в искусстве и науке' }
+  ];
+
+  var cwState = null;
+
+  // Перемешивание
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  }
+
+  // Построение кроссворда
+  function buildCrossword() {
+    var picked = shuffle(WORD_BANK).slice(0, 10);
+    // Сортируем по длине (длинные — в центр)
+    picked.sort(function(a, b) { return b.word.length - a.word.length; });
+
+    var grid = {}; // ключ "r,c" -> {letter, num, cells:[{r,c}], across}
+    var placed = [];
+
+    function canPlace(word, r, c, dir) {
+      if (r < 0 || c < 0) return false;
+      if (dir === 'across') {
+        if (c + word.length > 15) return false;
+      } else {
+        if (r + word.length > 15) return false;
+      }
+      for (var i = 0; i < word.length; i++) {
+        var rr = dir === 'across' ? r : r + i;
+        var cc = dir === 'across' ? c + i : c;
+        var key = rr + ',' + cc;
+        if (grid[key] && grid[key].letter !== word[i]) return false;
+        // Проверка соседей: не должно быть лишних букв рядом
+        if (!grid[key]) {
+          var neighbors = dir === 'across'
+            ? [[rr-1,cc],[rr+1,cc]]
+            : [[rr,cc-1],[rr,cc+1]];
+          for (var n = 0; n < neighbors.length; n++) {
+            var nk = neighbors[n][0] + ',' + neighbors[n][1];
+            if (grid[nk]) return false;
+          }
+        }
+      }
+      // Проверка начала и конца
+      var endR = dir === 'across' ? r : r + word.length - 1;
+      var endC = dir === 'across' ? c + word.length - 1 : c;
+      var beforeKey = dir === 'across' ? r + ',' + (c - 1) : (r - 1) + ',' + c;
+      var afterKey = dir === 'across' ? r + ',' + (c + word.length) : (r + word.length) + ',' + c;
+      if (grid[beforeKey] || grid[afterKey]) return false;
+      return true;
+    }
+
+    function placeWord(word, r, c, dir, num) {
+      var cells = [];
+      for (var i = 0; i < word.length; i++) {
+        var rr = dir === 'across' ? r : r + i;
+        var cc = dir === 'across' ? c + i : c;
+        var key = rr + ',' + cc;
+        if (!grid[key]) {
+          grid[key] = { letter: word[i], num: null };
+        }
+        cells.push({ r: rr, c: cc, key: key });
+      }
+      grid[r + ',' + c].num = num;
+      placed.push({ word: word, r: r, c: c, dir: dir, num: num, cells: cells });
+    }
+
+    // Первое слово — по центру горизонтально
+    var first = picked[0];
+    var startC = Math.floor((15 - first.word.length) / 2);
+    placeWord(first.word, 7, startC, 'across', 1);
+
+    var num = 2;
+    for (var p = 1; p < picked.length; p++) {
+      var item = picked[p];
+      var word = item.word;
+      var best = null;
+      for (var i = 0; i < word.length; i++) {
+        for (var key in grid) {
+          if (grid[key].letter !== word[i]) continue;
+          var parts = key.split(',');
+          var rr = parseInt(parts[0]);
+          var cc = parseInt(parts[1]);
+          // Пробуем вертикально
+          var r2 = rr - i;
+          if (canPlace(word, r2, cc, 'down')) {
+            best = { r: r2, c: cc, dir: 'down' };
+            break;
+          }
+          // Пробуем горизонтально
+          var c2 = cc - i;
+          if (canPlace(word, rr, c2, 'across')) {
+            best = { r: rr, c: c2, dir: 'across' };
+            break;
+          }
+        }
+        if (best) break;
+      }
+      if (best) {
+        placeWord(word, best.r, best.c, best.dir, num);
+        num++;
+      }
+    }
+
+    // Определяем границы
+    var minR = 99, maxR = -1, minC = 99, maxC = -1;
+    for (var k in grid) {
+      var pr = k.split(',');
+      var r = parseInt(pr[0]); var c = parseInt(pr[1]);
+      if (r < minR) minR = r;
+      if (r > maxR) maxR = r;
+      if (c < minC) minC = c;
+      if (c > maxC) maxC = c;
+    }
+
+    // Сдвигаем
+    var newGrid = {};
+    for (var k2 in grid) {
+      var pr2 = k2.split(',');
+      var r2 = parseInt(pr2[0]) - minR;
+      var c2 = parseInt(pr2[1]) - minC;
+      newGrid[r2 + ',' + c2] = grid[k2];
+    }
+
+    return {
+      grid: newGrid,
+      placed: placed,
+      rows: maxR - minR + 1,
+      cols: maxC - minC + 1
+    };
+  }
+
+  // Отрисовка
+  function renderCrossword() {
+    var gridEl = document.getElementById('cw-grid');
+    var cluesEl = document.getElementById('cw-clues');
+    var state = cwState;
+
+    gridEl.innerHTML = '';
+    gridEl.style.gridTemplateColumns = 'repeat(' + state.cols + ', 34px)';
+    gridEl.style.gridTemplateRows = 'repeat(' + state.rows + ', 34px)';
+
+    for (var r = 0; r < state.rows; r++) {
+      for (var c = 0; c < state.cols; c++) {
+        var key = r + ',' + c;
+        var cell = document.createElement('div');
+        cell.className = 'cw-cell' + (state.grid[key] ? '' : ' empty');
+        if (state.grid[key]) {
+          cell.setAttribute('data-key', key);
+          if (state.grid[key].num) {
+            var numSpan = document.createElement('span');
+            numSpan.className = 'cw-num';
+            numSpan.textContent = state.grid[key].num;
+            cell.appendChild(numSpan);
+          }
+          var input = document.createElement('input');
+          input.type = 'text';
+          input.maxLength = 1;
+          input.setAttribute('data-key', key);
+          input.addEventListener('input', function() {
+            this.value = this.value.toUpperCase();
+          });
+          cell.appendChild(input);
+        }
+        gridEl.appendChild(cell);
+      }
+    }
+
+    // Список вопросов
+    cluesEl.innerHTML = '';
+    var h4a = document.createElement('h4');
+    h4a.textContent = 'По горизонтали';
+    cluesEl.appendChild(h4a);
+    state.placed.forEach(function(item) {
+      if (item.dir === 'across') {
+        var d = document.createElement('div');
+        d.className = 'cw-clue';
+        d.innerHTML = '<span class="cw-clue-num">' + item.num + '.</span><span>' + findClue(item.word) + '</span>';
+        cluesEl.appendChild(d);
+      }
+    });
+    var h4b = document.createElement('h4');
+    h4b.textContent = 'По вертикали';
+    h4b.style.marginTop = '12px';
+    cluesEl.appendChild(h4b);
+    state.placed.forEach(function(item) {
+      if (item.dir === 'down') {
+        var d = document.createElement('div');
+        d.className = 'cw-clue';
+        d.innerHTML = '<span class="cw-clue-num">' + item.num + '.</span><span>' + findClue(item.word) + '</span>';
+        cluesEl.appendChild(d);
+      }
+    });
+  }
+
+  function findClue(word) {
+    for (var i = 0; i < WORD_BANK.length; i++) {
+      if (WORD_BANK[i].word === word) return WORD_BANK[i].clue;
+    }
+    return '';
+  }
+
+  function openCrossword() {
+    newCrossword();
+    openWindow('crossword');
+  }
+
+  function newCrossword() {
+    cwState = buildCrossword();
+    renderCrossword();
+    document.getElementById('cw-status').textContent = '';
+    document.getElementById('cw-status').className = 'cw-status';
+  }
+
+  function clearCrossword() {
+    document.querySelectorAll('#cw-grid input').forEach(function(inp) { inp.value = ''; });
+    document.querySelectorAll('.cw-cell').forEach(function(cell) {
+      cell.classList.remove('correct', 'wrong');
+    });
+    document.getElementById('cw-status').textContent = '';
+    document.getElementById('cw-status').className = 'cw-status';
+  }
+
+  function checkCrossword() {
+    var correctCount = 0;
+    var total = 0;
+    document.querySelectorAll('#cw-grid input').forEach(function(inp) {
+      var key = inp.getAttribute('data-key');
+      var cellData = cwState.grid[key];
+      if (!cellData) return;
+      total++;
+      var parent = inp.parentElement;
+      parent.classList.remove('correct', 'wrong');
+      if (inp.value.toUpperCase() === cellData.letter) {
+        parent.classList.add('correct');
+        correctCount++;
+      } else {
+        parent.classList.add('wrong');
+      }
+    });
+    var status = document.getElementById('cw-status');
+    if (correctCount === total) {
+      status.textContent = '🎉 Кроссворд разгадан полностью! Отлично!';
+      status.className = 'cw-status ok';
+    } else {
+      status.textContent = 'Правильных букв: ' + correctCount + ' из ' + total + '. Попробуйте ещё!';
+      status.className = 'cw-status bad';
+    }
+  }
+
+  function hintCrossword() {
+    // Открываем одну случайную пустую клетку
+    var inputs = document.querySelectorAll('#cw-grid input');
+    var empty = [];
+    inputs.forEach(function(inp) {
+      if (!inp.value) empty.push(inp);
+    });
+    if (empty.length === 0) {
+      document.getElementById('cw-status').textContent = 'Все клетки уже заполнены!';
+      document.getElementById('cw-status').className = 'cw-status';
+      return;
+    }
+    var pick = empty[Math.floor(Math.random() * empty.length)];
+    var key = pick.getAttribute('data-key');
+    pick.value = cwState.grid[key].letter;
+    pick.parentElement.classList.add('correct');
+    document.getElementById('cw-status').textContent = '💡 Подсказка: открыта одна буква.';
+    document.getElementById('cw-status').className = 'cw-status ok';
+  }
+</script>
+
+</body>
+</html>

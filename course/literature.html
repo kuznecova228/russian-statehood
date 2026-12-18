@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Литература — Основы российской государственности</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <div class="logo">🇷🇺</div>
+      <div>Основы российской государственности<small>Учебный курс</small></div>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Главная</a>
+      <a href="themes.html">Темы</a>
+      <a href="games.html">Игры и тесты</a>
+      <a href="achievements.html">Достижения</a>
+      <a href="literature.html" class="active">Литература</a>
+      <a href="wheel.html">🎡 Колесо фортуны</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <h1 class="page-title">📚 Литература</h1>
+  <p class="page-subtitle">Основная и дополнительная литература, глоссарий терминов.</p>
+
+  <div class="card" onclick="openWindow('lit1')">
+    <div class="badge">Основная</div>
+    <h3>Основная литература</h3>
+    <p>Учебники и пособия по курсу</p>
+  </div>
+  <div class="card" onclick="openWindow('lit2')">
+    <div class="badge">Дополнительная</div>
+    <h3>Дополнительная литература</h3>
+    <p>Научные статьи и монографии</p>
+  </div>
+  <div class="card" onclick="openWindow('lit3')">
+    <div class="badge">Глоссарий</div>
+    <h3>Основные понятия и термины</h3>
+    <p>Словарь курса</p>
+  </div>
+</div>
+
+<div class="overlay" id="lit1">
+  <div class="window">
+    <button class="close" onclick="closeWindow('lit1')">×</button>
+    <div class="sub">Материалы</div>
+    <h2>Основная литература</h2>
+    <ul>
+      <li>Конституция РФ (с изменениями 2020 г.)</li>
+      <li>Учебник «Основы российской государственности» РАНХиГС</li>
+      <li>Пособия ФНИСЦ РАН</li>
+      <li>Материалы Президента РФ</li>
+    </ul>
+  </div>
+</div>
+
+<div class="overlay" id="lit2">
+  <div class="window">
+    <button class="close" onclick="closeWindow('lit2')">×</button>
+    <div class="sub">Материалы</div>
+    <h2>Дополнительная литература</h2>
+    <ul>
+      <li>Статьи по цивилизационному подходу</li>
+      <li>Монографии по истории</li>
+      <li>Сборники конференций</li>
+      <li>Публикации в периодике</li>
+    </ul>
+  </div>
+</div>
+
+<div class="overlay" id="lit3">
+  <div class="window">
+    <button class="close" onclick="closeWindow('lit3')">×</button>
+    <div class="sub">Материалы</div>
+    <h2>Основные понятия</h2>
+    <h3>Государство</h3><p>Политическая организация общества.</p>
+    <h3>Государственность</h3><p>Исторический опыт управления.</p>
+    <h3>Цивилизация</h3><p>Совокупность культурных и политических особенностей.</p>
+    <h3>Идентичность</h3><p>Осознание принадлежности к общности.</p>
+    <h3>Суверенитет</h3><p>Верховенство и независимость власти.</p>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

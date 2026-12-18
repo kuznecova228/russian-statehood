@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Колесо фортуны — Основы российской государственности</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .wheel-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .wheel-wrap {
+    position: relative;
+    width: min(88vw, 540px);
+    height: min(88vw, 540px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 60px rgba(255,45,111,0.25));
+  }
+
+  .wheel-pointer {
+    position: absolute;
+    top: -16px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 20px solid transparent;
+    border-right: 20px solid transparent;
+    border-top: 34px solid var(--gold);
+    filter: drop-shadow(0 0 12px rgba(255,201,60,0.8));
+    z-index: 20;
+  }
+
+  .wheel {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 10px solid rgba(255,255,255,0.1);
+    box-shadow:
+      0 0 80px rgba(255,45,111,0.3),
+      inset 0 0 60px rgba(0,0,0,0.7),
+      inset 0 0 0 4px rgba(255,201,60,0.2);
+    transition: transform 5s cubic-bezier(0.15, 0.7, 0.1, 1);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .wheel-center {
+    position: absolute;
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, var(--gold) 60%, #b8860b);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    box-shadow:
+      0 8px 30px rgba(0,0,0,0.6),
+      0 0 40px rgba(255,201,60,0.5),
+      inset 0 2px 6px rgba(255,255,255,0.6);
+    z-index: 10;
+    cursor: pointer;
+    border: 4px solid rgba(255,255,255,0.9);
+    transition: transform 0.25s, box-shadow 0.25s;
+  }
+  .wheel-center:hover {
+    transform: scale(1.08);
+    box-shadow:
+      0 8px 30px rgba(0,0,0,0.6),
+      0 0 60px rgba(255,201,60,0.8),
+      inset 0 2px 6px rgba(255,255,255,0.6);
+  }
+  .wheel-center.spinning {
+    pointer-events: none;
+    animation: centerPulse 1s infinite;
+  }
+  @keyframes centerPulse {
+    0%, 100% { box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 40px rgba(255,201,60,0.5); }
+    50% { box-shadow: 0 8px 30px rgba(0,0,0,0.6), 0 0 80px rgba(255,201,60,0.9); }
+  }
+
+  .spin-btn {
+    background: linear-gradient(135deg, var(--accent), var(--gold));
+    color: #fff;
+    border: none;
+    padding: 18px 56px;
+    border-radius: 16px;
+    font-size: 18px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 12px 36px rgba(255,45,111,0.45), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: all 0.25s;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    position: relative;
+    overflow: hidden;
+  }
+  .spin-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+    transition: left 0.5s;
+  }
+  .spin-btn:hover::before { left: 100%; }
+  .spin-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 48px rgba(255,45,111,0.6), inset 0 1px 0 rgba(255,255,255,0.4);
+  }
+  .spin-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .result-box {
+    background: var(--glass);
+    border: 2px solid var(--glass-border);
+    border-radius: 20px;
+    padding: 28px 44px;
+    text-align: center;
+    min-width: 340px;
+    min-height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    backdrop-filter: blur(12px);
+    transition: all 0.4s;
+  }
+  .result-box .label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .result-box .value {
+    font-size: 36px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--gold), var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -1px;
+  }
+  .result-box.win {
+    border-color: var(--gold);
+    box-shadow: 0 0 40px rgba(255,201,60,0.4), inset 0 0 30px rgba(255,201,60,0.1);
+    animation: winPulse 1.5s infinite;
+  }
+  @keyframes winPulse {
+    0%, 100% { box-shadow: 0 0 40px rgba(255,201,60,0.4), inset 0 0 30px rgba(255,201,60,0.1); }
+    50% { box-shadow: 0 0 70px rgba(255,201,60,0.7), inset 0 0 40px rgba(255,201,60,0.2); }
+  }
+
+  .legend {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend .dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+  .stats-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .stat-chip {
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    border-radius: 14px;
+    padding: 12px 20px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+  }
+  .stat-chip .v {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  .stat-chip .l {
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 700;
+  }
+
+  .reset-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid var(--glass-border);
+    color: var(--muted);
+    padding: 10px 22px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s;
+  }
+  .reset-btn:hover {
+    background: rgba(255,255,255,0.12);
+    color: #fff;
+    border-color: rgba(255,45,111,0.4);
+  }
+
+  @media (max-width: 600px) {
+    .result-box .value { font-size: 26px; }
+    .wheel-center { width: 70px; height: 70px; font-size: 22px; }
+    .spin-btn { padding: 15px 38px; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <div class="logo">🇷🇺</div>
+      <div>Основы российской государственности<small>Учебный курс</small></div>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Главная</a>
+      <a href="themes.html">Темы</a>
+      <a href="games.html">Игры и тесты</a>
+      <a href="achievements.html">Достижения</a>
+      <a href="literature.html">Литература</a>
+      <a href="wheel.html" class="active">🎡 Колесо фортуны</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <h1 class="page-title" style="text-align:center;">🎡 Колесо фортуны</h1>
+  <p class="page-subtitle" style="text-align:center; margin-left:auto; margin-right:auto;">
+    Билеты не повторяются. «АВТОМАТ» выпадает гарантированно — рано или поздно. Прогресс сохраняется.
+  </p>
+
+  <div class="wheel-page">
+    <div class="wheel-wrap">
+      <div class="wheel-pointer"></div>
+      <div class="wheel" id="wheel"></div>
+      <div class="wheel-center" id="wheel-center" onclick="spinWheel()">🎯</div>
+    </div>
+
+    <button class="spin-btn" id="spin-btn" onclick="spinWheel()">Крутить колесо</button>
+
+    <div class="result-box" id="result-box">
+      <div class="label">Результат</div>
+      <div class="value" id="result-value">—</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-chip">
+        <div class="v" id="stat-left">30</div>
+        <div class="l">Билетов осталось</div>
+      </div>
+      <div class="stat-chip">
+        <div class="v" id="stat-drawn">0</div>
+        <div class="l">Выпало билетов</div>
+      </div>
+      <div class="stat-chip">
+        <div class="v" id="stat-spins">0</div>
+        <div class="l">Всего вращений</div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><span class="dot" style="background:#ffc93c;"></span> АВТОМАТ</span>
+      <span><span class="dot" style="background:#ff2d6f;"></span> Билеты</span>
+      <span><span class="dot" style="background:#4f7cff;"></span> Билеты</span>
+      <span><span class="dot" style="background:#2a3346;"></span> Уже выпал</span>
+    </div>
+
+    <button class="reset-btn" onclick="resetWheel()">↺ Сбросить колесо</button>
+  </div>
+</div>
+
+<footer>© 2025 · Интерактивный курс «Основы российской государственности»</footer>
+
+<script src="script.js"></script>
+<script>
+  // ===== ДАННЫЕ КОЛЕСА =====
+  const TOTAL = 31; // 0 = АВТОМАТ, 1..30 = билеты
+  const wheel = document.getElementById('wheel');
+  let currentRotation = 0;
+  let spinning = false;
+
+  // Состояние: какие билеты уже выпали
+  let drawn = JSON.parse(localStorage.getItem('wheelDrawn') || '[]'); // массив номеров
+  let spins = parseInt(localStorage.getItem('wheelSpins') || '0');
+  let autoWon = localStorage.getItem('wheelAutoWon') === '1';
+
+  // ===== ОТРИСОВКА КОЛЕСА =====
+  function drawWheel() {
+    const step = 360 / TOTAL;
+    const segments = [];
+    for (let i = 0; i < TOTAL; i++) {
+      let color;
+      if (i === 0) {
+        color = '#ffc93c'; // АВТОМАТ
+      } else if (drawn.includes(i)) {
+        color = '#2a3346'; // уже выпал — серый
+      } else {
+        color = i % 2 === 0 ? '#ff2d6f' : '#4f7cff';
+      }
+      segments.push(`${color} ${i * step}deg ${(i + 1) * step}deg`);
+    }
+    wheel.style.background = `conic-gradient(${segments.join(', ')})`;
+
+    // Удаляем старые подписи
+    wheel.querySelectorAll('.wheel-label').forEach(function(l) { l.remove(); });
+
+    // Рисуем подписи
+    for (let i = 0; i < TOTAL; i++) {
+      const label = document.createElement('div');
+      label.className = 'wheel-label';
+      const angle = i * step + step / 2;
+      const isDrawn = i !== 0 && drawn.includes(i);
+      label.style.cssText = `
+        position: absolute;
+        left: 50%; top: 50%;
+        transform: rotate(${angle}deg) translate(0, -42%);
+        transform-origin: center;
+        color: ${isDrawn ? '#4a5568' : '#fff'};
+        font-size: 11px;
+        font-weight: 800;
+        text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+        pointer-events: none;
+        white-space: nowrap;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        opacity: ${isDrawn ? 0.4 : 1};
+      `;
+      label.textContent = i === 0 ? 'АВТОМАТ' : i;
+      wheel.appendChild(label);
+    }
+  }
+
+  // ===== ОБНОВЛЕНИЕ СТАТИСТИКИ =====
+  function updateStats() {
+    const left = 30 - drawn.length;
+    document.getElementById('stat-left').textContent = left;
+    document.getElementById('stat-drawn').textContent = drawn.length;
+    document.getElementById('stat-spins').textContent = spins;
+  }
+
+  // ===== ВЫБОР ПОБЕДИТЕЛЯ =====
+  function pickWinner() {
+    // Если АВТОМАТ ещё не выпал и остался только он — гарантированно он
+    const remainingTickets = [];
+    for (let i = 1; i <= 30; i++) {
+      if (!drawn.includes(i)) remainingTickets.push(i);
+    }
+
+    // Если все билеты выпали — АВТОМАТ
+    if (remainingTickets.length === 0) return 0;
+
+    // Если АВТОМАТ ещё не выпал: шанс 1/(осталось билетов + 1) — честная лотерея,
+    // но с гарантией, что рано или поздно выпадет.
+    // Дополнительно: если осталось <= 3 билетов и АВТОМАТ не выпал — даём повышенный шанс.
+    const autoNotWon = !autoWon;
+    if (autoNotWon) {
+      const pool = remainingTickets.length + 1; // +1 за АВТОМАТ
+      // Если осталось мало билетов — увеличиваем шанс АВТОМАТА
+      let autoChance = 1 / pool;
+      if (remainingTickets.length <= 3) autoChance = 0.5;
+      if (remainingTickets.length <= 1) autoChance = 0.9;
+      if (Math.random() < autoChance) return 0;
+    }
+
+    // Иначе — случайный из оставшихся билетов
+    return remainingTickets[Math.floor(Math.random() * remainingTickets.length)];
+  }
+
+  // ===== ВРАЩЕНИЕ =====
+  function spinWheel() {
+    if (spinning) return;
+
+    // Если все билеты выпали и АВТОМАТ уже был — предложить сброс
+    const remaining = [];
+    for (let i = 1; i <= 30; i++) if (!drawn.includes(i)) remaining.push(i);
+    if (remaining.length === 0 && autoWon) {
+      document.getElementById('result-value').textContent = 'Всё выпало! Сбросьте колесо';
+      return;
+    }
+
+    spinning = true;
+    spins++;
+    localStorage.setItem('wheelSpins', spins);
+    document.getElementById('spin-btn').disabled = true;
+    document.getElementById('wheel-center').classList.add('spinning');
+
+    const resultBox = document.getElementById('result-box');
+    resultBox.classList.remove('win');
+    document.getElementById('result-value').textContent = '...';
+
+    const winnerIndex = pickWinner();
+    const step = 360 / TOTAL;
+    const centerAngle = winnerIndex * step + step / 2;
+
+    // Поворачиваем так, чтобы центр сектора оказался наверху (0°)
+    const extraSpins = 6 + Math.floor(Math.random() * 3);
+    const targetAngle = 360 - centerAngle;
+    // Приводим к накопленному углу
+    const currentMod = ((currentRotation % 360) + 360) % 360;
+    const delta = (targetAngle - currentMod + 360) % 360;
+    const finalRotation = currentRotation + extraSpins * 360 + delta;
+
+    wheel.style.transform = `rotate(${finalRotation}deg)`;
+    currentRotation = finalRotation;
+
+    setTimeout(function() {
+      spinning = false;
+      document.getElementById('spin-btn').disabled = false;
+      document.getElementById('wheel-center').classList.remove('spinning');
+
+      const valueEl = document.getElementById('result-value');
+
+      if (winnerIndex === 0) {
+        // АВТОМАТ
+        valueEl.textContent = '🎉 АВТОМАТ! 🎉';
+        resultBox.classList.add('win');
+        autoWon = true;
+        localStorage.setItem('wheelAutoWon', '1');
+        confetti();
+        beep(880, 0.15);
+        setTimeout(function() { beep(1100, 0.15); }, 150);
+        setTimeout(function() { beep(1320, 0.25); }, 300);
+        unlockBadge('badge-timer');
+        // После АВТОМАТА можно сбросить или продолжить
+        setTimeout(function() {
+          if (confirm('Поздравляем! Выпал АВТОМАТ! Сбросить колесо для новой игры?')) {
+            resetWheel();
+          }
+        }, 800);
+      } else {
+        // Билет
+        drawn.push(winnerIndex);
+        localStorage.setItem('wheelDrawn', JSON.stringify(drawn));
+        valueEl.textContent = 'Билет ' + winnerIndex;
+        beep(660, 0.15);
+        drawWheel();
+      }
+
+      updateStats();
+      localStorage.setItem('lastWheelResult', winnerIndex === 0 ? 'АВТОМАТ' : 'Билет ' + winnerIndex);
+    }, 5200);
+  }
+
+  // ===== СБРОС =====
+  function resetWheel() {
+    drawn = [];
+    spins = 0;
+    autoWon = false;
+    localStorage.removeItem('wheelDrawn');
+    localStorage.removeItem('wheelSpins');
+    localStorage.removeItem('wheelAutoWon');
+    localStorage.removeItem('lastWheelResult');
+    document.getElementById('result-box').classList.remove('win');
+    document.getElementById('result-value').textContent = '—';
+    drawWheel();
+    updateStats();
+    beep(440, 0.15);
+  }
+
+  // ===== СТАРТ =====
+  drawWheel();
+  updateStats();
+</script>
+
+</body>
+</html>

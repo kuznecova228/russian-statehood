@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Темы курса — Основы российской государственности</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="index.html" class="brand">
+      <div class="logo">🇷🇺</div>
+      <div>Основы российской государственности<small>Учебный курс</small></div>
+    </a>
+    <nav class="nav">
+      <a href="index.html">Главная</a>
+      <a href="themes.html" class="active">Темы</a>
+      <a href="games.html">Игры и тесты</a>
+      <a href="achievements.html">Достижения</a>
+      <a href="literature.html">Литература</a>
+      <a href="wheel.html">🎡 Колесо фортуны</a>
+    </nav>
+  </div>
+</header>
+
+<div class="container">
+  <h1 class="page-title">📖 Темы курса</h1>
+  <p class="page-subtitle">5 тем, 9 лекций и практические занятия. Нажмите на карточку — откроется подробное описание.</p>
+
+  <h2 style="color:#fff; margin-bottom:14px; font-size:20px;">Тема 1. Что такое Россия</h2>
+  <div class="card" onclick="openWindow('w1')">
+    <div class="badge">Лекция 1</div>
+    <h3>Россия в историческом и современном измерении</h3>
+    <p>Мировая держава · территория · народы · экономика · герои</p>
+  </div>
+  <div class="card" onclick="openWindow('w2')">
+    <div class="badge">Практика</div>
+    <h3>Практическое занятие № 1</h3>
+    <p>Закрепление материала</p>
+  </div>
+
+  <h2 style="color:#fff; margin:28px 0 14px; font-size:20px;">Тема 2. Государство-цивилизация</h2>
+  <div class="card" onclick="openWindow('w3')">
+    <div class="badge">Лекция 2</div>
+    <h3>Цивилизационный подход в историческом развитии</h3>
+    <p>Государство и государственность · особый путь</p>
+  </div>
+  <div class="card" onclick="openWindow('w4')">
+    <div class="badge">Лекция 3</div>
+    <h3>Российская цивилизационная идентичность</h3>
+    <p>Становление цивилизации · идентичность</p>
+  </div>
+
+  <h2 style="color:#fff; margin:28px 0 14px; font-size:20px;">Тема 3. Мировоззрение и ценности</h2>
+  <div class="card" onclick="openWindow('w5')">
+    <div class="badge">Лекция 4</div>
+    <h3>Российское мировоззрение</h3>
+    <p>Понятие · концепции · пятиэлементная модель</p>
+  </div>
+  <div class="card" onclick="openWindow('w6')">
+    <div class="badge">Лекция 5</div>
+    <h3>Ценности российской цивилизации</h3>
+    <p>Ценности · традиции · трансформация</p>
+  </div>
+
+  <h2 style="color:#fff; margin:28px 0 14px; font-size:20px;">Тема 4. Политическое устройство</h2>
+  <div class="card" onclick="openWindow('w7')">
+    <div class="badge">Лекция 6</div>
+    <h3>Конституционные принципы и разделение властей</h3>
+    <p>Конституционализм · поправки 2020 · выборы</p>
+  </div>
+  <div class="card" onclick="openWindow('w8')">
+    <div class="badge">Лекция 7</div>
+    <h3>Стратегическое планирование</h3>
+    <p>Национальные проекты · целеполагание</p>
+  </div>
+
+  <h2 style="color:#fff; margin:28px 0 14px; font-size:20px;">Тема 5. Вызовы будущего</h2>
+  <div class="card" onclick="openWindow('w9')">
+    <div class="badge">Лекция 8</div>
+    <h3>Актуальные вызовы и проблемы развития России</h3>
+    <p>Геополитика · внутренние вызовы · тенденции</p>
+  </div>
+  <div class="card" onclick="openWindow('w10')">
+    <div class="badge">Лекция 9</div>
+    <h3>Роль России в решении глобальных проблем</h3>
+    <p>Глобализация · внешняя политика</p>
+  </div>
+</div>
+
+<!-- ОКНА -->
+<div class="overlay" id="w1">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w1')">×</button>
+    <div class="sub">Тема 1 · Лекция 1</div>
+    <h2>Россия в историческом и современном измерении</h2>
+    <h3>Россия — мировая держава</h3>
+    <p>Россия — одна из крупнейших стран мира, постоянный член Совета Безопасности ООН, ядерная держава.</p>
+    <h3>Территория</h3>
+    <p>Площадь России — более 17 млн км². Первое место в мире по территории.</p>
+    <h3>Народы</h3>
+    <p>В России живёт более 190 народов.</p>
+    <h3>Экономика</h3>
+    <p>Богатые природные ресурсы, развитая промышленность, наука.</p>
+    <h3>Герои</h3>
+    <p>Александр Невский, Пётр I, Екатерина II, Михаил Кутузов, Юрий Гагарин.</p>
+    <div class="highlight">Россия — страна с богатой историей и многонациональным народом.</div>
+    <button class="done-btn" onclick="markDone('w1', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w2">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w2')">×</button>
+    <div class="sub">Тема 1 · Практика</div>
+    <h2>Практическое занятие № 1</h2>
+    <p>Закрепление знаний о России.</p>
+    <ul>
+      <li>Почему Россия — мировая держава?</li>
+      <li>Какие народы живут в России?</li>
+      <li>Какие отрасли экономики развиты?</li>
+    </ul>
+    <button class="done-btn" onclick="markDone('w2', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w3">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w3')">×</button>
+    <div class="sub">Тема 2 · Лекция 2</div>
+    <h2>Цивилизационный подход</h2>
+    <p>Государство — политическая организация общества. Государственность — исторический опыт управления.</p>
+    <p>Государство-цивилизация объединяет разные народы общей историей и культурой.</p>
+    <div class="highlight">Россия — государство-цивилизация.</div>
+    <button class="done-btn" onclick="markDone('w3', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w4">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w4')">×</button>
+    <div class="sub">Тема 2 · Лекция 3</div>
+    <h2>Цивилизационная идентичность</h2>
+    <p>Путь от Древней Руси до современной Федерации.</p>
+    <p>Единство территории, общая история, традиционные ценности.</p>
+    <div class="highlight">Единство в многообразии.</div>
+    <button class="done-btn" onclick="markDone('w4', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w5">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w5')">×</button>
+    <div class="sub">Тема 3 · Лекция 4</div>
+    <h2>Российское мировоззрение</h2>
+    <p>Система взглядов человека на мир, общество и себя.</p>
+    <p>5 элементов: ценности, убеждения, знания, идеалы, поступки.</p>
+    <div class="highlight">Мировоззрение формируется культурой и историей.</div>
+    <button class="done-btn" onclick="markDone('w5', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w6">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w6')">×</button>
+    <div class="sub">Тема 3 · Лекция 5</div>
+    <h2>Ценности российской цивилизации</h2>
+    <ul>
+      <li>Жизнь и достоинство</li>
+      <li>Патриотизм</li>
+      <li>Крепкая семья</li>
+      <li>Справедливость</li>
+      <li>Единство народов</li>
+    </ul>
+    <div class="highlight">Ценности объединяют людей.</div>
+    <button class="done-btn" onclick="markDone('w6', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w7">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w7')">×</button>
+    <div class="sub">Тема 4 · Лекция 6</div>
+    <h2>Конституционные принципы</h2>
+    <p>Конституция 1993 года. Поправки 2020 года.</p>
+    <p>Три ветви власти: законодательная, исполнительная, судебная.</p>
+    <div class="highlight">Конституция — главный закон страны.</div>
+    <button class="done-btn" onclick="markDone('w7', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w8">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w8')">×</button>
+    <div class="sub">Тема 4 · Лекция 7</div>
+    <h2>Стратегическое планирование</h2>
+    <p>Нацпроекты 2005–2013: образование, здравоохранение, сельское хозяйство, жильё.</p>
+    <p>Нацпроекты 2014–2024: наука, цифровая экономика, экология, поддержка семей.</p>
+    <div class="highlight">Нацпроекты — инструмент решения задач.</div>
+    <button class="done-btn" onclick="markDone('w8', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w9">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w9')">×</button>
+    <div class="sub">Тема 5 · Лекция 8</div>
+    <h2>Актуальные вызовы</h2>
+    <p>Геополитические: санкции, напряжённость, давление.</p>
+    <p>Внутренние: демография, регионы, технологии, кадры.</p>
+    <div class="highlight">Вызовы — возможности для роста.</div>
+    <button class="done-btn" onclick="markDone('w9', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<div class="overlay" id="w10">
+  <div class="window">
+    <button class="close" onclick="closeWindow('w10')">×</button>
+    <div class="sub">Тема 5 · Лекция 9</div>
+    <h2>Роль России в глобальных проблемах</h2>
+    <p>Глобализация объединяет экономики и культуры.</p>
+    <p>Глобальные проблемы: климат, терроризм, бедность, эпидемии.</p>
+    <p>Внешняя политика: многополярный мир, сотрудничество.</p>
+    <div class="highlight">Россия отстаивает мир и справедливость.</div>
+    <button class="done-btn" onclick="markDone('w10', this)">✓ Отметить как изученное</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
